@@ -1,0 +1,37 @@
+[
+  {
+    "key": "castles",
+    "qid": "Q23413",
+    "display_name": "castle/chateau",
+    "output_ttl": "france_venues.castles.ttl",
+    "limit": 2000
+  },
+  {
+    "key": "theaters",
+    "qid": "Q24354",
+    "display_name": "theater",
+    "output_ttl": "france_venues.theaters.ttl",
+    "limit": 2000
+  },
+  {
+    "key": "museums",
+    "qid": "Q33506",
+    "display_name": "museum",
+    "output_ttl": "france_venues.museums.ttl",
+    "limit": 2000
+  },
+  {
+    "key": "cinemas",
+    "qid": "Q41253",
+    "display_name": "cinema",
+    "output_ttl": "france_venues.cinemas.ttl",
+    "limit": 3000
+  },
+  {
+    "key": "themeparks",
+    "qid": "Q194195",
+    "display_name": "theme park",
+    "output_ttl": "france_venues.themeparks.ttl",
+    "limit": 3000
+  }
+]
