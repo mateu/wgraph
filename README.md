@@ -25,6 +25,8 @@ Each downloader emits Turtle with the fields that have proven useful for grounde
 - `download-wikidata-cinemas.py`
 - `download-wikidata-themeparks.py`
 
+Shared internals live in `wikidata_venue_downloader.py` (query template + request/write boilerplate) so each downloader stays focused on one venue class.
+
 ## Generated outputs
 The `france_venues.*.ttl` files are generated artifacts and are intentionally not tracked by git.
 Regenerate them by running the corresponding downloader script.
