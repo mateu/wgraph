@@ -26,6 +26,18 @@ def parse_args() -> argparse.Namespace:
         default=1.0,
         help="Delay between sequential requests when using 'all' (default: 1.0)",
     )
+    parser.add_argument(
+        "--retries",
+        type=int,
+        default=2,
+        help="Retry attempts per request after initial failure (default: 2)",
+    )
+    parser.add_argument(
+        "--retry-delay-seconds",
+        type=float,
+        default=1.0,
+        help="Delay before retrying failed requests (default: 1.0)",
+    )
     return parser.parse_args()
 
 
@@ -38,7 +50,11 @@ def main() -> int:
         entities = list(all_entities())
         for idx, entity in enumerate(entities, start=1):
             print(f"[{idx}/{len(entities)}] {entity.key}")
-            status = download_entity(entity)
+            status = download_entity(
+                entity,
+                retries=max(args.retries, 0),
+                retry_delay_seconds=max(args.retry_delay_seconds, 0.0),
+            )
             statuses.append((entity.key, status))
             if idx < len(entities):
                 time.sleep(max(args.sleep_seconds, 0.0))
@@ -58,7 +74,11 @@ def main() -> int:
         print(f"Unknown entity class: {args.entity}", file=sys.stderr)
         return 2
 
-    status = download_entity(entity)
+    status = download_entity(
+        entity,
+        retries=max(args.retries, 0),
+        retry_delay_seconds=max(args.retry_delay_seconds, 0.0),
+    )
     return 0 if status == 200 else 1
 
 

@@ -18,6 +18,8 @@ Focused wrappers (kept for convenience):
 - `download-wikidata-cinemas.py`
 - `download-wikidata-themeparks.py`
 
+Focused wrappers now exit non-zero if the underlying download fails.
+
 Generic + cumulative workflow:
 - `download-wikidata.py <entity|all>`
 - `build-bundle.py`
@@ -30,6 +32,11 @@ Shared internals live in `wikidata_venue_downloader.py`.
 ### 1) Download one entity class
 ```bash
 python3 download-wikidata.py theaters
+```
+
+With retry controls for transient HTTP failures:
+```bash
+python3 download-wikidata.py theaters --retries 4 --retry-delay-seconds 2
 ```
 
 ### 2) Download all classes (sequential, one query per class)

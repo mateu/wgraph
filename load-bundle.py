@@ -8,6 +8,7 @@ import pathlib
 import sys
 
 import requests
+from requests import RequestException
 
 from entity_registry import all_entities
 
@@ -28,14 +29,17 @@ def parse_args() -> argparse.Namespace:
 
 
 def run_select(sparql_url: str, query: str) -> dict:
-    resp = requests.post(
-        sparql_url,
-        data={"query": query},
-        headers={"Accept": "application/sparql-results+json"},
-        timeout=60,
-    )
-    resp.raise_for_status()
-    return resp.json()
+    try:
+        resp = requests.post(
+            sparql_url,
+            data={"query": query},
+            headers={"Accept": "application/sparql-results+json"},
+            timeout=60,
+        )
+        resp.raise_for_status()
+        return resp.json()
+    except RequestException as exc:
+        raise RuntimeError(f"SPARQL query request failed: {exc}") from exc
 
 
 def get_total_triples(sparql_url: str) -> int | None:
@@ -102,12 +106,16 @@ def main() -> int:
         print("Pre-load total triples: unavailable")
 
     payload = bundle_path.read_bytes()
-    response = requests.put(
-        data_url,
-        data=payload,
-        headers={"Content-Type": "application/n-triples"},
-        timeout=180,
-    )
+    try:
+        response = requests.put(
+            data_url,
+            data=payload,
+            headers={"Content-Type": "application/n-triples"},
+            timeout=180,
+        )
+    except RequestException as exc:
+        print(f"Load failed: request error: {exc}", file=sys.stderr)
+        return 1
 
     if response.status_code not in (200, 201, 204):
         print(f"Load failed: HTTP {response.status_code}", file=sys.stderr)
