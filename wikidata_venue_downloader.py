@@ -17,7 +17,7 @@ def build_venue_query(venue_qid: str, limit: int = 2000) -> str:
     """Build a CONSTRUCT query for one France venue class."""
     return f"""
 CONSTRUCT {{
-  ?venue a wd:{venue_qid} ; rdfs:label ?vLabel ; wdt:P131 ?city ;
+  ?venue a wd:{venue_qid} ; wdt:P31 wd:{venue_qid} ; rdfs:label ?vLabel ; wdt:P131 ?city ;
          wdt:P571 ?date ; wdt:P625 ?gps ; wdt:P1435 ?her ; wdt:P84 ?arc .
   ?city rdfs:label ?cLabel .
   ?arc rdfs:label ?aLabel .

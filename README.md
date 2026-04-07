@@ -62,12 +62,22 @@ Defaults:
 
 `load-bundle.py` reports:
 - pre/post total triple counts (when queryable)
-- per-class coexistence counts after load
+- per-class counts for both shapes after load:
+  - `?item a wd:Q...`
+  - `?item wdt:P31 wd:Q...`
+- mismatch marker if `a` and `wdt:P31` counts diverge
 
 ## Generated outputs
 Generated graph files are disposable artifacts and are intentionally not tracked by git:
 - `france_venues.*.ttl`
 - `france_venues.bundle.nt`
+
+## Data-shape contract
+Per-class generated graphs intentionally include both of these class assertions for each venue row:
+- RDF typing: `?item a wd:Q...`
+- Wikidata direct instance-of: `?item wdt:P31 wd:Q...`
+
+This keeps downstream consumers compatible whether they query with `a` or `wdt:P31`.
 
 ## Notes
 - Durable value lives in query + workflow scripts, not generated RDF artifacts.

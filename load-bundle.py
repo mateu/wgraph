@@ -48,24 +48,39 @@ def get_total_triples(sparql_url: str) -> int | None:
         return None
 
 
-def get_class_counts(sparql_url: str) -> dict[str, int]:
+def get_class_counts(sparql_url: str) -> dict[str, dict[str, int]]:
     values = " ".join(f"(wd:{entity.qid} \"{entity.key}\")" for entity in all_entities())
     query = f"""
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-SELECT ?classKey (COUNT(DISTINCT ?item) AS ?count)
+SELECT ?classKey
+       (COALESCE(?countARaw, 0) AS ?countA)
+       (COALESCE(?countP31Raw, 0) AS ?countP31)
 WHERE {{
   VALUES (?class ?classKey) {{ {values} }}
-  ?item a ?class .
+  OPTIONAL {{
+    SELECT ?class (COUNT(DISTINCT ?itemA) AS ?countARaw)
+    WHERE {{ ?itemA a ?class . }}
+    GROUP BY ?class
+  }}
+  OPTIONAL {{
+    SELECT ?class (COUNT(DISTINCT ?itemP31) AS ?countP31Raw)
+    WHERE {{ ?itemP31 wdt:P31 ?class . }}
+    GROUP BY ?class
+  }}
 }}
-GROUP BY ?classKey
 ORDER BY ?classKey
 """
     result = run_select(sparql_url, query)
-    counts: dict[str, int] = {entity.key: 0 for entity in all_entities()}
+    counts: dict[str, dict[str, int]] = {
+        entity.key: {"a": 0, "p31": 0} for entity in all_entities()
+    }
     for row in result.get("results", {}).get("bindings", []):
         key = row["classKey"]["value"]
-        counts[key] = int(row["count"]["value"])
+        counts[key] = {
+            "a": int(row["countA"]["value"]),
+            "p31": int(row["countP31"]["value"]),
+        }
     return counts
 
 
@@ -107,13 +122,22 @@ def main() -> int:
     else:
         print("Post-load total triples: unavailable")
 
+    had_mismatch = False
     try:
         class_counts = get_class_counts(sparql_url)
-        print("Post-load class coexistence counts (France):")
+        print("Post-load class counts (France):")
         for entity in all_entities():
-            print(f"- {entity.key}: {class_counts.get(entity.key, 0)}")
+            counts = class_counts.get(entity.key, {"a": 0, "p31": 0})
+            marker = ""
+            if counts["a"] != counts["p31"]:
+                had_mismatch = True
+                marker = "  <-- mismatch"
+            print(f"- {entity.key}: a={counts['a']} p31={counts['p31']}{marker}")
     except Exception as exc:
         print(f"Post-load class counts unavailable: {exc}")
+
+    if had_mismatch:
+        print("WARNING: Class count mismatch between rdf:type and wdt:P31 detected.", file=sys.stderr)
 
     return 0
 
