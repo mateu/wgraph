@@ -3,7 +3,15 @@
 Small Wikidata extraction helpers for France venue graphs used in Treb/Fuseki live regression work.
 
 ## Supported entity classes (source of truth)
-`entity_registry.py` defines the canonical set of supported venue classes:
+`entities.json` defines the canonical set of supported venue classes.
+`entity_registry.py` loads and validates the manifest (field schema + uniqueness for `key`, `qid`, and `output_ttl`) at import time.
+
+Validate the manifest explicitly:
+```bash
+python3 validate-entities.py
+```
+
+Current classes:
 - castles (`wd:Q23413`) → `france_venues.castles.ttl`
 - theaters (`wd:Q24354`) → `france_venues.theaters.ttl`
 - museums (`wd:Q33506`) → `france_venues.museums.ttl`
@@ -81,4 +89,4 @@ This keeps downstream consumers compatible whether they query with `a` or `wdt:P
 
 ## Notes
 - Durable value lives in query + workflow scripts, not generated RDF artifacts.
-- If a new class is added, update `entity_registry.py` first.
+- If a new class is added, update `entities.json` first and run `python3 validate-entities.py`.
