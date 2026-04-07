@@ -7,6 +7,8 @@ Versioned query logic for extracting focused France venue subsets from Wikidata:
 - castles / châteaux → `wd:Q23413`
 - theaters → `wd:Q24354`
 - museums → `wd:Q33506`
+- cinemas → `wd:Q41253`
+- theme parks → `wd:Q194195`
 
 Each downloader emits Turtle with the fields that have proven useful for grounded Treb answers:
 - venue labels (`rdfs:label`, EN/FR)
@@ -20,6 +22,8 @@ Each downloader emits Turtle with the fields that have proven useful for grounde
 - `download-wikidata-castles.py`
 - `download-wikidata-theaters.py`
 - `download-wikidata-museums.py`
+- `download-wikidata-cinemas.py`
+- `download-wikidata-themeparks.py`
 
 ## Generated outputs
 The `france_venues.*.ttl` files are generated artifacts and are intentionally not tracked by git.
@@ -32,6 +36,8 @@ Generate a fresh dataset:
 python3 download-wikidata-theaters.py
 python3 download-wikidata-castles.py
 python3 download-wikidata-museums.py
+python3 download-wikidata-cinemas.py
+python3 download-wikidata-themeparks.py
 ```
 
 Load a generated Turtle file into the active Fuseki dataset:
