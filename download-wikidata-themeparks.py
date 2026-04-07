@@ -1,5 +1,4 @@
-from wikidata_venue_downloader import build_venue_query, download_query_to_ttl
+from wikidata_venue_downloader import download_entity_by_key
 
 
-query = build_venue_query("Q194195", limit=3000)
-download_query_to_ttl(query, "france_venues.themeparks.ttl", "theme park")
+download_entity_by_key("themeparks")

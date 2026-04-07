@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import requests
 
+from entity_registry import ENTITY_CLASSES, EntityClass
+
 WIKIDATA_SPARQL_URL = "https://query.wikidata.org/sparql"
 REQUEST_HEADERS = {
     "Accept": "text/turtle",
@@ -53,3 +55,17 @@ def download_query_to_ttl(query: str, output_path: str, display_name: str) -> in
         print(f"Error {response.status_code}: {response.text}")
 
     return response.status_code
+
+
+def download_entity(entity: EntityClass) -> int:
+    """Download one configured entity class to its canonical output file."""
+    query = build_venue_query(entity.qid, limit=entity.limit)
+    return download_query_to_ttl(query, entity.output_ttl, entity.display_name)
+
+
+def download_entity_by_key(entity_key: str) -> int:
+    """Download one configured entity class by key."""
+    entity = ENTITY_CLASSES.get(entity_key)
+    if entity is None:
+        raise ValueError(f"Unknown entity class: {entity_key}")
+    return download_entity(entity)
