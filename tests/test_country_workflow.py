@@ -17,7 +17,9 @@ class CountryWorkflowTests(unittest.TestCase):
             "norway": "Q20",
         }.items():
             country = get_country(slug)
-            self.assertIsNotNone(country)
+            self.assertIsNotNone(country, f"Country slug {slug!r} not found in registry")
+            if country is None:
+                continue
             self.assertEqual(country.qid, qid)
 
         self.assertGreaterEqual(len(COUNTRIES), 4)
