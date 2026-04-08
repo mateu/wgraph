@@ -1,6 +1,6 @@
 # Generated graph exports
 *.ttl
-france_venues.*
+*_venues.bundle.nt
 
 # Python cache
 __pycache__/
