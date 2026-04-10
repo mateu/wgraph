@@ -31,6 +31,16 @@ Generic + cumulative workflow:
 
 Shared internals live in `wikidata_venue_downloader.py`.
 
+## Environment and dependencies
+This project uses Python `3.14.3` (see `.python-version`).
+
+Create and activate a venv, then install dependencies:
+```bash
+python3.14 -m venv venv
+source venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
 ## Canonical workflow
 
 ### 1) Download one entity class for one country
@@ -62,7 +72,7 @@ Examples:
 Uses `rdflib` to parse each per-class Turtle file, union triples, and emit a canonical N-Triples bundle.
 
 ```bash
-python3 -m pip install rdflib   # one-time if missing
+python -m pip install -r requirements.txt   # one-time setup
 python3 build-bundle.py spain
 ```
 
